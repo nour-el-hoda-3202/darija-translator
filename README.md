@@ -11,8 +11,10 @@ Mini Project 2 (Generative AI): a **Jakarta REST** web service that translates t
 | Chrome extension | Manifest V3, `chrome.sidePanel`, context menu, auto-paste, TTS, voice-to-voice | [`chrome-extension/`](chrome-extension) |
 | PHP client | PHP 8 + cURL (web page + CLI) | [`php-client/`](php-client) |
 | Python client | Python 3 stdlib (CLI + Tkinter GUI) | [`python-client/`](python-client) |
-| Mobile app | React Native (Expo SDK 52), TTS with `expo-speech` | [`mobile-app/`](mobile-app) |
-| UML + Postman | PlantUML / Mermaid, Postman collection | [`docs/`](docs) |
+| Mobile app | React Native (Expo SDK 58), TTS with `expo-speech` | [`mobile-app/`](mobile-app) |
+| UML, Postman, demo script, blog post | PlantUML / Mermaid | [`docs/`](docs) |
+
+![Chrome side panel](docs/screenshots/chrome-side-panel.png)
 
 ---
 
@@ -118,7 +120,8 @@ sequenceDiagram
 ```
 
 PlantUML sources (class, deployment, sequence, use case) are in [`docs/uml/`](docs/uml) —
-render them with the PlantUML VS Code extension or <https://www.plantuml.com/plantuml>.
+render them with the PlantUML VS Code extension, <https://www.plantuml.com/plantuml>, or
+`java -jar plantuml.jar -Playout=smetana -tpng docs/uml/*.puml`.
 
 ---
 
@@ -158,6 +161,8 @@ credentials, `502` LLM provider failure.
   `AuthConfigFactory.getFactory().registerServerAuthModule(sam, servletContext)` (Jakarta Authentication 3.0)
   and declares a security constraint: `/api/translator/*` requires role `translator-user`.
 * Without valid credentials the module answers `401` + `WWW-Authenticate: Basic realm="DarijaTranslator"`.
+  JavaScript clients send `X-Requested-With: XMLHttpRequest`: they still get `401` but without the challenge
+  header, otherwise Chrome would show its native login popup and block the `fetch()`.
 * In the resource, `SecurityContext.getUserPrincipal()` returns the authenticated user (echoed in `user`).
 
 Default users (change them in `application.properties` or with `AUTH_USERS`):
@@ -171,7 +176,7 @@ Requirements: **JDK 17+**, **Maven 3.9+**.
 
 ```bash
 cd translator-service
-mvn package                       # compiles + runs 10 tests (embedded server, auth, errors)
+mvn package                       # compiles + runs 11 tests (embedded server, auth, errors)
 
 # Option A — Google Gemini (free key: https://aistudio.google.com/apikey)
 export GEMINI_API_KEY=your_key    # PowerShell: $env:GEMINI_API_KEY="your_key"
@@ -230,6 +235,9 @@ php cli.php --source=French "Bonjour, ça va ?"
 ```
 Configuration via `TRANSLATOR_URL`, `TRANSLATOR_USER`, `TRANSLATOR_PASSWORD`. Requires the `curl` extension.
 
+On Windows: `winget install PHP.PHP.8.4`, then create `php.ini` from `php.ini-development` in the PHP folder
+and uncomment `extension_dir = "ext"` and `extension=curl` (check with `php -m`).
+
 ## 6. Python client
 
 ```bash
@@ -251,6 +259,7 @@ npx expo start                   # scan the QR code with Expo Go
 In ⚙️ set the server URL: `http://10.0.2.2:8080` on the Android emulator, or
 `http://<LAN-IP-of-your-PC>:8080` on a real phone (same Wi‑Fi; allow port 8080 in the firewall).
 Features: translation, Arabic/Arabizi, 🔊 read aloud (`expo-speech`), copy, history.
+The project targets Expo SDK 58, the version supported by the current Expo Go app.
 
 ---
 
@@ -270,10 +279,14 @@ darija-translator/
 ├── php-client/                  index.php, cli.php, TranslatorClient.php
 ├── python-client/               darija_client.py, gui.py
 ├── mobile-app/                  App.js, src/api.js (Expo)
-└── docs/                        uml/*.puml, postman_collection.json
+└── docs/                        uml/*.puml, postman_collection.json, demo-script.md, blog-post.md, screenshots/
 ```
 
-## 9. Demo video outline (≈5 min)
+## 9. Demo video & blog post
+
+Detailed shot list: [`docs/demo-script.md`](docs/demo-script.md) · technical post draft: [`docs/blog-post.md`](docs/blog-post.md).
+
+### Outline (≈5 min)
 
 1. (0:00) Goal + architecture diagram.
 2. (0:40) Code walkthrough: `TranslatorResource`, `TranslationService` prompt, `GeminiClient`/`OllamaClient`,
