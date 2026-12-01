@@ -1,0 +1,31 @@
+@startuml use-case-diagram
+title Darija Translator - Use Cases
+left to right direction
+
+actor "User" as user
+actor "LLM provider\n(Gemini / Ollama)" as llm
+
+rectangle "Darija Translator" {
+  usecase "Authenticate (Basic)" as UC0
+  usecase "Translate text to Darija" as UC1
+  usecase "Translate selected web text\n(context menu / auto-paste)" as UC2
+  usecase "Choose output script\n(Arabic / Arabizi)" as UC3
+  usecase "Read translation aloud (TTS)" as UC4
+  usecase "Voice-to-voice translation" as UC5
+  usecase "Copy translation" as UC6
+  usecase "View history" as UC7
+}
+
+user --> UC1
+user --> UC2
+user --> UC4
+user --> UC5
+user --> UC6
+user --> UC7
+UC1 ..> UC0 : <<include>>
+UC2 ..> UC1 : <<include>>
+UC5 ..> UC1 : <<include>>
+UC5 ..> UC4 : <<include>>
+UC3 ..> UC1 : <<extend>>
+UC1 --> llm
+@enduml

@@ -1,0 +1,46 @@
+@startuml deployment-diagram
+title Darija Translator - Deployment Diagram
+
+node "User PC" as pc {
+  node "Google Chrome" {
+    artifact "Chrome Extension (MV3)\nside panel + context menu" as ext
+  }
+  node "Web server (php -S)" {
+    artifact "php-client\nindex.php / cli.php" as php
+  }
+  node "Python 3 runtime" {
+    artifact "python-client\ndarija_client.py / gui.py" as py
+  }
+}
+
+node "Smartphone / Emulator" as phone {
+  node "Expo Go / React Native runtime" {
+    artifact "mobile-app\nApp.js" as rn
+  }
+}
+
+node "Application Server (JVM 17)" as server {
+  node "Embedded Apache Tomcat 10.1" as tomcat {
+    component "Jakarta Authentication\nBasicAuthServerAuthModule" as sam
+    component "Jersey (Jakarta REST)\nTranslatorResource\n/api/translator/translate" as rest
+  }
+  artifact "translator-service.jar" as jar
+}
+
+cloud "Google Cloud" {
+  node "Gemini API\ngenerativelanguage.googleapis.com" as gemini
+}
+
+node "Local LLM host (optional)" as local {
+  node "Ollama\nqwen2.5:3b / llama3.2" as ollama
+}
+
+ext --> sam : HTTP/JSON + Basic auth\n:8080
+php --> sam : HTTP/JSON (cURL)
+py --> sam : HTTP/JSON (urllib)
+rn --> sam : HTTP/JSON (fetch, LAN)
+sam --> rest
+rest --> gemini : HTTPS REST\ngenerateContent
+rest ..> ollama : HTTP :11434\n/api/chat
+jar ..> tomcat : deploys
+@enduml

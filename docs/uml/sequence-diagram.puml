@@ -1,0 +1,34 @@
+@startuml sequence-diagram
+title Translate selected text from the Chrome extension
+
+actor User
+participant "Web page\n(content.js)" as page
+participant "Service worker\n(background.js)" as bg
+participant "Side panel\n(sidepanel.js)" as panel
+participant "Tomcat +\nBasicAuthServerAuthModule" as sam
+participant "TranslatorResource" as res
+participant "TranslationService" as svc
+participant "LlmClient\n(Gemini / Ollama)" as llm
+
+User -> page : select text + right-click\n"Translate to Darija"
+page -> bg : contextMenus.onClicked(selectionText)
+bg -> panel : sidePanel.open() +\nstorage.session.pendingRequest
+panel -> panel : paste text into textarea
+panel -> sam : POST /api/translator/translate\nAuthorization: Basic ...
+alt invalid / missing credentials
+  sam --> panel : 401 + WWW-Authenticate
+else valid credentials
+  sam -> sam : validateRequest()\nCallerPrincipalCallback + GroupPrincipalCallback
+  sam -> res : translate(request, SecurityContext)
+  res -> svc : translate(text, source, script)
+  svc -> llm : generate(systemInstruction, text)
+  llm --> svc : raw answer
+  svc -> svc : clean()
+  svc --> res : Darija text
+  res --> panel : 200 TranslationResponse (JSON)
+  panel -> User : show translation
+  opt read aloud / voice-to-voice
+    panel -> User : speechSynthesis.speak()
+  end
+end
+@enduml

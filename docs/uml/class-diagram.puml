@@ -1,0 +1,129 @@
+@startuml class-diagram
+title Darija Translator - Class Diagram (translator-service)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "ma.darija.translator" {
+  class Main {
+    + {static} main(args : String[])
+  }
+  class TranslatorServer {
+    - tomcat : Tomcat
+    + TranslatorServer(port, service, users, realm)
+    + start()
+    + stop()
+    + port() : int
+  }
+}
+
+package "config" {
+  class AppConfig {
+    + {static} load() : AppConfig
+    + get(key, default) : String
+    + getInt(key, default) : int
+    + users() : Map<String,String>
+  }
+}
+
+package "rest (Jakarta REST)" {
+  class TranslatorApplication <<@ApplicationPath("/api")>> extends ResourceConfig
+  class TranslatorResource <<@Path("/translator")>> {
+    + translate(req : TranslationRequest, sc : SecurityContext) : TranslationResponse
+    + translate(text, source, script, sc) : TranslationResponse
+  }
+  class HealthResource <<@Path("/health")>> {
+    + health() : Map
+  }
+  class CorsFilter implements ContainerResponseFilter
+  class ExceptionMappers {
+  }
+  class "BadRequestMapper" as BRM implements ExceptionMapper
+  class "LlmFailureMapper" as LFM implements ExceptionMapper
+  ExceptionMappers +-- BRM
+  ExceptionMappers +-- LFM
+
+  package dto {
+    class TranslationRequest <<record>> {
+      text : String
+      sourceLanguage : String
+      script : String
+    }
+    class TranslationResponse <<record>> {
+      sourceText : String
+      translation : String
+      sourceLanguage : String
+      targetLanguage : String
+      script : String
+      model : String
+      durationMs : long
+      user : String
+    }
+    class ErrorResponse <<record>> {
+      status : int
+      error : String
+      message : String
+    }
+  }
+}
+
+package "service" {
+  class TranslationService {
+    - maxLength : int
+    + translate(text, sourceLanguage, script : Script) : String
+    + modelName() : String
+    ~ {static} systemInstruction(source, script) : String
+    ~ {static} clean(raw) : String
+  }
+  enum Script {
+    ARABIC
+    LATIN
+  }
+  TranslationService +-- Script
+}
+
+package "llm" {
+  interface LlmClient {
+    + generate(systemInstruction, userPrompt) : String
+    + name() : String
+  }
+  class GeminiClient implements LlmClient
+  class OllamaClient implements LlmClient
+  class LlmClientFactory {
+    + {static} create(config : AppConfig) : LlmClient
+  }
+  class LlmException extends Exception
+}
+
+package "security (Jakarta Authentication)" {
+  interface ServerAuthModule <<jakarta.security.auth.message>>
+  class BasicAuthServerAuthModule implements ServerAuthModule {
+    - realm : String
+    - handler : CallbackHandler
+    + validateRequest(MessageInfo, Subject, Subject) : AuthStatus
+    + secureResponse(MessageInfo, Subject) : AuthStatus
+    + cleanSubject(MessageInfo, Subject)
+  }
+  class UserStore {
+    + validate(user, password) : boolean
+    + rolesOf(user) : Set<String>
+  }
+}
+
+Main ..> AppConfig : loads
+Main ..> LlmClientFactory : uses
+Main --> TranslatorServer : starts
+LlmClientFactory ..> GeminiClient : creates
+LlmClientFactory ..> OllamaClient : creates
+TranslatorServer --> TranslatorApplication : mounts on /api/*
+TranslatorServer --> BasicAuthServerAuthModule : registers via AuthConfigFactory
+TranslatorApplication --> TranslatorResource
+TranslatorApplication --> HealthResource
+TranslatorResource --> TranslationService
+TranslatorResource ..> TranslationRequest
+TranslatorResource ..> TranslationResponse
+TranslationService --> LlmClient
+BasicAuthServerAuthModule --> UserStore
+ExceptionMappers ..> ErrorResponse
+LFM ..> LlmException
+@enduml
