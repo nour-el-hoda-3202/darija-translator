@@ -23,7 +23,7 @@ public class CorsFilter implements ContainerResponseFilter {
             headers.putSingle("Vary", "Origin");
             headers.putSingle("Access-Control-Allow-Credentials", "true");
             headers.putSingle("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-            headers.putSingle("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept");
+            headers.putSingle("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, X-Requested-With");
             headers.putSingle("Access-Control-Max-Age", "3600");
         }
     }

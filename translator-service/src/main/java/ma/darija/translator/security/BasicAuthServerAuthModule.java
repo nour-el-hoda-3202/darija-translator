@@ -70,8 +70,12 @@ public class BasicAuthServerAuthModule implements ServerAuthModule {
             return AuthStatus.SUCCESS;
         }
 
-        // Challenge the client.
-        response.setHeader("WWW-Authenticate", "Basic realm=\"" + realm + "\", charset=\"UTF-8\"");
+        // Challenge the client. JavaScript clients (extension, mobile app) send
+        // "X-Requested-With: XMLHttpRequest": no challenge for them, otherwise the
+        // browser would pop up its native login dialog and block the fetch().
+        if (!"XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"))) {
+            response.setHeader("WWW-Authenticate", "Basic realm=\"" + realm + "\", charset=\"UTF-8\"");
+        }
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");

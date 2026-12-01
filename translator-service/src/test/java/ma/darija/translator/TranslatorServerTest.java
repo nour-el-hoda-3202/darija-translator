@@ -88,6 +88,18 @@ class TranslatorServerTest {
     }
 
     @Test
+    void ajaxClientsGet401WithoutBrowserChallenge() throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/translator/translate"))
+                .header("Content-Type", "application/json")
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("Authorization", basic("darija", "wrong"))
+                .POST(HttpRequest.BodyPublishers.ofString("{\"text\":\"Hello\"}")).build();
+        HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+        assertEquals(401, r.statusCode());
+        assertTrue(r.headers().firstValue("WWW-Authenticate").isEmpty());
+    }
+
+    @Test
     void translateWithValidCredentials() throws Exception {
         HttpResponse<String> r = post("{\"text\":\"Hello, how are you?\",\"sourceLanguage\":\"English\"}",
                 basic("darija", "secret"));

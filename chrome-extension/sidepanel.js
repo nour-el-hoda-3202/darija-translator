@@ -78,7 +78,9 @@ async function callTranslate(text) {
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      "Authorization": authHeader()
+      "Authorization": authHeader(),
+      // Avoids Chrome's native Basic-auth popup on 401 (server skips the challenge).
+      "X-Requested-With": "XMLHttpRequest"
     },
     body: JSON.stringify({
       text,

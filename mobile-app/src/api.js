@@ -29,6 +29,8 @@ export async function translate({ serverUrl, username, password }, { text, sourc
         "Content-Type": "application/json",
         Accept: "application/json",
         Authorization: "Basic " + base64(`${username}:${password}`),
+        "X-Requested-With": "XMLHttpRequest", // no native auth popup on React Native Web
+
       },
       body: JSON.stringify({ text, sourceLanguage, script }),
       signal: controller.signal,
