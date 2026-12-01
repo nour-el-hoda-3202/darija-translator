@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darija Translator</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>🇲🇦 Darija Translator</h1>
+    <button id="settingsToggle" class="icon" title="Settings">⚙️</button>
+  </header>
+
+  <section id="settings" hidden>
+    <label>Server URL
+      <input id="serverUrl" type="url" placeholder="http://localhost:8080">
+    </label>
+    <label>Username
+      <input id="username" type="text" autocomplete="username">
+    </label>
+    <label>Password
+      <input id="password" type="password" autocomplete="current-password">
+    </label>
+    <label class="check">
+      <input id="autoPaste" type="checkbox" checked> Auto-paste selected text
+    </label>
+    <label class="check">
+      <input id="autoTranslate" type="checkbox"> Translate automatically after paste
+    </label>
+    <div class="row">
+      <button id="saveSettings">Save</button>
+      <button id="testConnection" class="secondary">Test connection</button>
+    </div>
+    <p id="settingsStatus" class="status"></p>
+  </section>
+
+  <main>
+    <div class="row options">
+      <select id="sourceLanguage" title="Source language">
+        <option value="auto">Auto-detect</option>
+        <option value="English">English</option>
+        <option value="French">French</option>
+        <option value="Spanish">Spanish</option>
+        <option value="Modern Standard Arabic">Arabic (MSA)</option>
+        <option value="German">German</option>
+      </select>
+      <select id="script" title="Output script">
+        <option value="arabic">الدارجة (Arabic script)</option>
+        <option value="latin">Darija (Latin / Arabizi)</option>
+      </select>
+    </div>
+
+    <div class="box">
+      <textarea id="sourceText" rows="6" placeholder="Select text on the page, or type / speak here…"></textarea>
+      <div class="toolbar">
+        <button id="micBtn" class="icon" title="Voice input → translate → speak (voice-to-voice)">🎤</button>
+        <select id="speechLang" title="Spoken language">
+          <option value="en-US">English</option>
+          <option value="fr-FR">Français</option>
+          <option value="es-ES">Español</option>
+          <option value="ar-MA">العربية</option>
+        </select>
+        <span class="spacer"></span>
+        <button id="clearBtn" class="icon" title="Clear">✖</button>
+      </div>
+    </div>
+
+    <button id="translateBtn" class="primary">Translate to Darija</button>
+
+    <div class="box result">
+      <div id="output" dir="auto" class="output" aria-live="polite"></div>
+      <div class="toolbar">
+        <button id="speakBtn" class="icon" title="Read aloud">🔊</button>
+        <button id="copyBtn" class="icon" title="Copy">📋</button>
+        <span class="spacer"></span>
+        <span id="meta" class="meta"></span>
+      </div>
+    </div>
+    <p id="status" class="status"></p>
+
+    <details id="historyBox">
+      <summary>History</summary>
+      <ul id="history"></ul>
+    </details>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
