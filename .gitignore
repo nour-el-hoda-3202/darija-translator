@@ -1,0 +1,31 @@
+# Java / Maven
+target/
+*.class
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env
+application-local.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# External config that may hold an API key
+/translator-service/application.properties
