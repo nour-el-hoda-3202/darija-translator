@@ -5,7 +5,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as Speech from "expo-speech";
 import * as Clipboard from "expo-clipboard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -35,6 +35,14 @@ const LANGUAGES = [
 ];
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <TranslatorScreen />
+    </SafeAreaProvider>
+  );
+}
+
+function TranslatorScreen() {
   const dark = useColorScheme() === "dark";
   const c = dark ? darkColors : lightColors;
 
@@ -199,7 +207,7 @@ const darkColors = { bg: "#18181a", surface: "#232326", text: "#f2f2f2", muted: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  container: { padding: 16, paddingTop: Platform.OS === "android" ? 40 : 16 },
+  container: { padding: 16 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
   title: { fontSize: 22, fontWeight: "700" },
   icon: { fontSize: 22, marginRight: 12 },

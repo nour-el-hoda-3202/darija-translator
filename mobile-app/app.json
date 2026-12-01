@@ -11,8 +11,13 @@
     "ios": {
       "bundleIdentifier": "ma.darija.translator",
       "infoPlist": {
-        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true }
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
       }
-    }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
