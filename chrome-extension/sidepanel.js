@@ -275,6 +275,9 @@ els.copyBtn.addEventListener("click", async () => {
   setStatus(els.status, "Copied to clipboard.", "ok");
 });
 els.micBtn.addEventListener("click", startVoice);
+document.getElementById("pageBtn").addEventListener("click", () => {
+  chrome.runtime.sendMessage({ type: "togglePageActive" });
+});
 [els.sourceLanguage, els.script, els.speechLang].forEach((el) => el.addEventListener("change", saveUi));
 
 showResult("");

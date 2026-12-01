@@ -3,6 +3,14 @@ package ma.darija.translator.service;
 import ma.darija.translator.llm.LlmClient;
 import ma.darija.translator.llm.LlmException;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -48,6 +56,85 @@ public class TranslationService {
             throw new LlmException("The model returned an empty translation");
         }
         return cleaned;
+    }
+
+    /** Maximum number of segments accepted by {@link #translateBatch}. */
+    public static final int MAX_BATCH_ITEMS = 60;
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /**
+     * Translates many independent segments (e.g. the text nodes of a web page) in
+     * one LLM call. The model must answer {@code {"translations": [...]}} with the
+     * same number of items; if it does not, each segment is translated on its own.
+     */
+    public List<String> translateBatch(List<String> segments, String sourceLanguage, Script script)
+            throws LlmException {
+        if (segments == null || segments.isEmpty()) {
+            throw new IllegalArgumentException("texts must not be empty");
+        }
+        if (segments.size() > MAX_BATCH_ITEMS) {
+            throw new IllegalArgumentException("too many texts (max " + MAX_BATCH_ITEMS + ")");
+        }
+        int total = 0;
+        for (String s : segments) {
+            if (s == null || s.isBlank()) throw new IllegalArgumentException("texts must not contain empty items");
+            total += s.length();
+        }
+        if (total > maxLength) {
+            throw new IllegalArgumentException("texts are too long (max " + maxLength + " characters in total)");
+        }
+        if (segments.size() == 1) {
+            return List.of(translate(segments.get(0), sourceLanguage, script));
+        }
+
+        ObjectNode input = JSON.createObjectNode();
+        ArrayNode arr = input.putArray("segments");
+        segments.forEach(s -> arr.add(s.strip()));
+        String raw = llm.generateJson(batchInstruction(sourceLanguage, script, segments.size()), input.toString());
+
+        List<String> parsed = parseBatch(raw, segments.size());
+        if (parsed != null) {
+            return parsed;
+        }
+        // The model did not respect the format (frequent with small local models): fall back.
+        List<String> result = new ArrayList<>(segments.size());
+        for (String s : segments) {
+            result.add(translate(s, sourceLanguage, script));
+        }
+        return result;
+    }
+
+    static String batchInstruction(String sourceLanguage, Script script, int count) {
+        return systemInstruction(sourceLanguage, script) + """
+
+                BATCH MODE: the user sends a JSON object {"segments": [...]} containing %d text segments \
+                taken from a web page. Translate EACH segment independently with the rules above.
+                Answer with ONLY a JSON object {"translations": [...]} containing exactly %d strings, \
+                in the same order. Never merge, split, skip or reorder segments.
+                """.formatted(count, count);
+    }
+
+    static List<String> parseBatch(String raw, int expected) {
+        if (raw == null) return null;
+        String s = raw.strip();
+        if (s.startsWith("```")) {
+            s = s.replaceFirst("^```[a-zA-Z]*\\s*", "").replaceFirst("\\s*```$", "").strip();
+        }
+        try {
+            JsonNode root = JSON.readTree(s);
+            JsonNode items = root.isArray() ? root : root.path("translations");
+            if (!items.isArray() || items.size() != expected) return null;
+            List<String> out = new ArrayList<>(expected);
+            for (JsonNode item : items) {
+                String t = clean(item.asText(""));
+                if (t.isEmpty()) return null;
+                out.add(t);
+            }
+            return out;
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     public String modelName() {

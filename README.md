@@ -132,6 +132,7 @@ render them with the PlantUML VS Code extension, <https://www.plantuml.com/plant
 | `GET` | `/api/health` | public | Liveness + configured model |
 | `POST` | `/api/translator/translate` | **Basic** | Body `{"text": "...", "sourceLanguage": "English", "script": "arabic"\|"latin"}` |
 | `GET` | `/api/translator/translate?text=...&source=...&script=...` | **Basic** | Same, handy for a browser/cURL |
+| `POST` | `/api/translator/translate-batch` | **Basic** | Body `{"texts": ["...", "..."], "script": "arabic"}` (max 60 items) → `{"translations": [...]}` — used to translate whole web pages in one LLM call (JSON mode, with per-item fallback) |
 
 Response:
 
@@ -176,7 +177,7 @@ Requirements: **JDK 17+**, **Maven 3.9+**.
 
 ```bash
 cd translator-service
-mvn package                       # compiles + runs 11 tests (embedded server, auth, errors)
+mvn package                       # compiles + runs 16 tests (embedded server, auth, batch, errors)
 
 # Option A — Google Gemini (free key: https://aistudio.google.com/apikey)
 export GEMINI_API_KEY=your_key    # PowerShell: $env:GEMINI_API_KEY="your_key"
@@ -215,13 +216,27 @@ Postman / Thunder Client: import [`docs/postman_collection.json`](docs/postman_c
 
 ## 4. Chrome extension (Manifest V3)
 
-1. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, choose `chrome-extension/`.
-2. Select text on any web page → right-click → **Translate "…" to Darija**: the side panel opens, the
-   selection is pasted and translated immediately.
-3. With the panel open, any text you select is **auto-pasted** (option ⚙️ *Translate automatically after paste*).
-4. Extras: 🔊 read aloud (Web Speech `speechSynthesis`), 🎤 **voice-to-voice** (speech recognition →
-   translation → spoken Darija), 📋 copy, history, Arabic or Arabizi output.
-5. ⚙️ Settings: server URL and credentials (stored in `chrome.storage.local`).
+**Install** (once):
+1. Start the service: double-click [`start-service.bat`](start-service.bat) (keep the window open).
+2. Open `chrome://extensions`, enable **Developer mode** (top right), click **Load unpacked**, choose the
+   `chrome-extension/` folder.
+3. Click the 🧩 puzzle icon of the toolbar and **pin** *Darija Translator* so its button is always visible.
+
+**Use**:
+- **Translate the whole page**: click the extension's toolbar button (or `Alt+Shift+D`, or right-click →
+  *Translate this page to Darija*). The page is translated in place, visible text first; a floating badge
+  shows the progress, the toolbar icon shows `ON`. Click again (or *Original* on the badge) to restore the
+  original text. Content loaded later (infinite scroll, SPA) is translated too. Code blocks, form fields and
+  `translate="no"` elements are left untouched.
+- **Translate a selection**: select text → right-click → **Translate "…" to Darija**: the side panel opens, the
+  selection is pasted and translated immediately.
+- With the side panel open (right-click → *Open Darija Translator side panel*), any text you select is
+  **auto-pasted** (option ⚙️ *Translate automatically after paste*).
+- Extras: 🔊 read aloud (Web Speech `speechSynthesis`), 🎤 **voice-to-voice** (speech recognition →
+  translation → spoken Darija), 📋 copy, history, Arabic or Arabizi output (also used for page translation).
+- ⚙️ Settings: server URL and credentials (stored in `chrome.storage.local`).
+
+![Page translated in place](docs/screenshots/page-translated.png)
 
 The first time you use 🎤, a tab opens to grant microphone access to the extension (a side panel cannot
 show Chrome's permission prompt).

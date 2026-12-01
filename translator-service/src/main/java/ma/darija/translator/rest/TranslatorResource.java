@@ -10,11 +10,14 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import ma.darija.translator.llm.LlmException;
+import ma.darija.translator.rest.dto.BatchTranslationRequest;
+import ma.darija.translator.rest.dto.BatchTranslationResponse;
 import ma.darija.translator.rest.dto.TranslationRequest;
 import ma.darija.translator.rest.dto.TranslationResponse;
 import ma.darija.translator.service.TranslationService;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * RESTful endpoint translating text into Moroccan Arabic (Darija).
@@ -57,6 +60,23 @@ public class TranslatorResource {
                                          @QueryParam("script") String script,
                                          @Context SecurityContext security) throws LlmException {
         return doTranslate(text, sourceLanguage, script, security);
+    }
+
+    /** Translates many segments at once (used by the extension to translate a whole page). */
+    @POST
+    @Path("/translate-batch")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public BatchTranslationResponse translateBatch(BatchTranslationRequest request,
+                                                   @Context SecurityContext security) throws LlmException {
+        if (request == null) {
+            throw new IllegalArgumentException("JSON body with a 'texts' array is required");
+        }
+        TranslationService.Script outScript = TranslationService.Script.parse(request.script());
+        long start = System.nanoTime();
+        List<String> translations = service.translateBatch(request.texts(), request.sourceLanguage(), outScript);
+        Principal user = security == null ? null : security.getUserPrincipal();
+        return new BatchTranslationResponse(translations, outScript.name().toLowerCase(), service.modelName(),
+                (System.nanoTime() - start) / 1_000_000, user == null ? null : user.getName());
     }
 
     private TranslationResponse doTranslate(String text, String sourceLanguage, String script,

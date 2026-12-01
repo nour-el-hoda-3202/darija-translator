@@ -2,15 +2,15 @@
   "manifest_version": 3,
   "name": "Darija Translator",
   "short_name": "Darija",
-  "version": "1.0.0",
-  "description": "Translate selected text into Moroccan Arabic (Darija) in the side panel, powered by an LLM REST service.",
+  "version": "1.1.0",
+  "description": "Translate web pages and selected text into Moroccan Arabic (Darija) — one click on the toolbar icon, powered by an LLM REST service.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Open Darija Translator"
+    "default_title": "Darija Translator — translate this page"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
@@ -20,13 +20,38 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": true
     }
   ],
-  "permissions": ["sidePanel", "contextMenus", "storage", "clipboardWrite"],
-  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"]
+  "permissions": [
+    "sidePanel",
+    "contextMenus",
+    "storage",
+    "clipboardWrite",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "commands": {
+    "translate-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Translate the current page into Darija (again = original)"
+    }
+  }
 }

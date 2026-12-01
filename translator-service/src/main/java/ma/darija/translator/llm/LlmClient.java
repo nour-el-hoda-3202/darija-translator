@@ -15,6 +15,14 @@ public interface LlmClient {
      */
     String generate(String systemInstruction, String userPrompt) throws LlmException;
 
+    /**
+     * Same as {@link #generate} but asks the provider for a JSON answer when it
+     * supports a JSON output mode.
+     */
+    default String generateJson(String systemInstruction, String userPrompt) throws LlmException {
+        return generate(systemInstruction, userPrompt);
+    }
+
     /** Human-readable name of the provider/model, e.g. {@code gemini/gemini-2.5-flash}. */
     String name();
 }

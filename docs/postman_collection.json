@@ -7,20 +7,39 @@
   "auth": {
     "type": "basic",
     "basic": [
-      { "key": "username", "value": "{{username}}", "type": "string" },
-      { "key": "password", "value": "{{password}}", "type": "string" }
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "username", "value": "darija" },
-    { "key": "password", "value": "darija2025" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "darija"
+    },
+    {
+      "key": "password",
+      "value": "darija2025"
+    }
   ],
   "item": [
     {
       "name": "Health (public)",
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "GET",
         "url": "{{baseUrl}}/api/health"
       }
@@ -29,7 +48,12 @@
       "name": "Translate (POST JSON)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"text\": \"Hello my friend, how are you today?\",\n  \"sourceLanguage\": \"English\",\n  \"script\": \"arabic\"\n}"
@@ -43,22 +67,61 @@
         "method": "GET",
         "url": {
           "raw": "{{baseUrl}}/api/translator/translate?text=Where is the train station?&script=latin",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "translator", "translate"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "translator",
+            "translate"
+          ],
           "query": [
-            { "key": "text", "value": "Where is the train station?" },
-            { "key": "script", "value": "latin" }
+            {
+              "key": "text",
+              "value": "Where is the train station?"
+            },
+            {
+              "key": "script",
+              "value": "latin"
+            }
           ]
         }
       }
     },
     {
+      "name": "Translate batch (web page segments)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"texts\": [\"Home\", \"Welcome to our city guide\", \"Read more\"],\n  \"script\": \"arabic\"\n}"
+        },
+        "url": "{{baseUrl}}/api/translator/translate-batch"
+      }
+    },
+    {
       "name": "Translate without credentials (expect 401)",
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\"text\": \"Hello\"}" },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"Hello\"}"
+        },
         "url": "{{baseUrl}}/api/translator/translate"
       }
     }

@@ -42,6 +42,15 @@ public class GeminiClient implements LlmClient {
 
     @Override
     public String generate(String systemInstruction, String userPrompt) throws LlmException {
+        return call(systemInstruction, userPrompt, false);
+    }
+
+    @Override
+    public String generateJson(String systemInstruction, String userPrompt) throws LlmException {
+        return call(systemInstruction, userPrompt, true);
+    }
+
+    private String call(String systemInstruction, String userPrompt, boolean json) throws LlmException {
         ObjectNode body = JSON.createObjectNode();
         body.putObject("system_instruction").putArray("parts").addObject().put("text", systemInstruction);
         ArrayNode contents = body.putArray("contents");
@@ -50,7 +59,10 @@ public class GeminiClient implements LlmClient {
         content.putArray("parts").addObject().put("text", userPrompt);
         ObjectNode generationConfig = body.putObject("generationConfig");
         generationConfig.put("temperature", 0.2);
-        generationConfig.put("maxOutputTokens", 2048);
+        generationConfig.put("maxOutputTokens", 8192);
+        if (json) {
+            generationConfig.put("responseMimeType", "application/json");
+        }
         // Translation does not need "thinking": disable it to save latency and tokens.
         generationConfig.putObject("thinkingConfig").put("thinkingBudget", 0);
 
@@ -62,14 +74,11 @@ public class GeminiClient implements LlmClient {
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
                 .build();
 
-        HttpResponse<String> response;
-        try {
-            response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new LlmException("Cannot reach Gemini API: " + e.getMessage(), e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new LlmException("Gemini call interrupted", e);
+        HttpResponse<String> response = send(request);
+        // Free tier rate limit (429) or overload (503): wait and retry a couple of times.
+        for (int attempt = 1; attempt <= 2 && (response.statusCode() == 429 || response.statusCode() == 503); attempt++) {
+            sleep(attempt * 6_000L);
+            response = send(request);
         }
 
         if (response.statusCode() != 200) {
@@ -90,6 +99,28 @@ public class GeminiClient implements LlmClient {
             return sb.toString();
         } catch (IOException e) {
             throw new LlmException("Invalid JSON from Gemini", e);
+        }
+    }
+
+    private HttpResponse<String> send(HttpRequest request) throws LlmException {
+        try {
+            return http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (java.net.http.HttpTimeoutException e) {
+            throw new LlmException("Gemini did not answer within " + timeout.toSeconds() + " s", e);
+        } catch (IOException e) {
+            throw new LlmException("Cannot reach Gemini API: " + e.getMessage(), e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("Gemini call interrupted", e);
+        }
+    }
+
+    private static void sleep(long millis) throws LlmException {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("Gemini call interrupted", e);
         }
     }
 

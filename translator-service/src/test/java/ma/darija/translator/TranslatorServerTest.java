@@ -100,6 +100,25 @@ class TranslatorServerTest {
     }
 
     @Test
+    void batchEndpointTranslatesEverySegment() throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/translator/translate-batch"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", basic("darija", "secret"))
+                .POST(HttpRequest.BodyPublishers.ofString("{\"texts\":[\"Hello\",\"How are you?\"]}")).build();
+        HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, r.statusCode(), r.body());
+        assertTrue(r.body().contains("\"translations\":[\"سلام، كيداير؟\",\"سلام، كيداير؟\"]"), r.body());
+    }
+
+    @Test
+    void batchEndpointRequiresAuthentication() throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/translator/translate-batch"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"texts\":[\"Hello\"]}")).build();
+        assertEquals(401, HTTP.send(req, HttpResponse.BodyHandlers.ofString()).statusCode());
+    }
+
+    @Test
     void translateWithValidCredentials() throws Exception {
         HttpResponse<String> r = post("{\"text\":\"Hello, how are you?\",\"sourceLanguage\":\"English\"}",
                 basic("darija", "secret"));
