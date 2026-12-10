@@ -29,3 +29,6 @@ Thumbs.db
 
 # External config that may hold an API key
 /translator-service/application.properties
+
+docs/demo-script.md
+docs/blog-post.md

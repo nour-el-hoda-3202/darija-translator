@@ -294,19 +294,5 @@ darija-translator/
 ├── php-client/                  index.php, cli.php, TranslatorClient.php
 ├── python-client/               darija_client.py, gui.py
 ├── mobile-app/                  App.js, src/api.js (Expo)
-└── docs/                        uml/*.puml, postman_collection.json, demo-script.md, blog-post.md, screenshots/
+└── docs/                        uml/*.puml, postman_collection.json, demo-script.md, screenshots/
 ```
-
-## 9. Demo video & blog post
-
-Detailed shot list: [`docs/demo-script.md`](docs/demo-script.md) · technical post draft: [`docs/blog-post.md`](docs/blog-post.md).
-
-### Outline (≈5 min)
-
-1. (0:00) Goal + architecture diagram.
-2. (0:40) Code walkthrough: `TranslatorResource`, `TranslationService` prompt, `GeminiClient`/`OllamaClient`,
-   `BasicAuthServerAuthModule` + registration in `TranslatorServer`.
-3. (2:00) `mvn package` (tests) and start the jar; Postman: 401 without auth, 200 with auth.
-4. (2:45) Chrome extension: right-click translation, auto-paste, read aloud, voice-to-voice.
-5. (3:45) PHP, Python and mobile clients.
-6. (4:30) Switch to local Ollama model; conclusion.
